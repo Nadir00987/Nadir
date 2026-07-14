@@ -1,0 +1,16 @@
+{
+  "name": "etsisy",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^1.13.0",
+    "typescript": "^5.4.0",
+    "prisma": "^5.12.0",
+    "@prisma/client": "^5.12.0"
+  }
+}

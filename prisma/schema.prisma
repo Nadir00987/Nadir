@@ -1,0 +1,174 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+enum Plan { FREE STARTER PRO ENTERPRISE }
+enum AlertType { KEYWORD_TREND COMPETITOR_SHOP OPPORTUNITY AI_RECO }
+enum EntityType { KEYWORD LISTING SHOP PRODUCT }
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  name         String?
+  plan         Plan     @default(FREE)
+  stripeCustId String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  analyses     Analysis[]
+  favorites    Favorite[]
+  alerts       Alert[]
+  conversations AiChat[]
+}
+
+model Shop {
+  id          String   @id @default(cuid())
+  etsyShopId  String   @unique
+  name        String
+  url         String
+  listedSince DateTime?
+  listings    Listing[]
+  analyses    ShopAnalysis[]
+  updatedAt   DateTime @updatedAt
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  etsyListingId String @unique
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  title       String
+  price       Float
+  currency    String
+  tags        String[]
+  favCount    Int      @default(0)
+  reviewCount Int      @default(0)
+  estSales    Int      @default(0)
+  estRevenue  Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  analyses    ListingAnalysis[]
+  @@index([title])
+  @@index([estSales])
+}
+
+model Keyword {
+  id            String   @id @default(cuid())
+  term          String   @unique
+  normalizedTerm String
+  searchVolume  Int
+  estSearches   Int
+  clicks        Float
+  ctr           Float
+  demandScore   Float
+  compScore     Float
+  oppScore      Float
+  difficulty    Float
+  buyerIntent   Float
+  intentType    String
+  avgPrice      Float
+  avgReviews    Float
+  avgFavorites  Float
+  avgSales      Float
+  seasonality   Json
+  googleTrend   Json
+  trend7d       Float
+  trend30d      Float
+  trend90d      Float
+  growthRate    Float
+  related       String[]
+  longTail      String[]
+  questionKw    String[]
+  semanticKw    String[]
+  clusters      Json
+  topListings   Json
+  topShops      Json
+  tagsUsed      Json
+  titlesUsed    Json
+  qualityScore  Float
+  trafficPotential Float
+  commercialIntentScore Float
+  bestTimeToTarget String
+  estTraffic    Float
+  estRevenuePotential Float
+  estConversion Float
+  contentGap    Json
+  confidence    Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([term])
+  @@index([oppScore])
+  @@index([demandScore])
+  @@index([compScore])
+}
+
+model Analysis {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  listingId   String?
+  shopId      String?
+  seoScore    Float
+  titleScore  Float
+  tagsScore   Float
+  descScore   Float
+  imgScore    Float
+  suggestions Json
+  createdAt   DateTime @default(now())
+}
+
+model ListingAnalysis {
+  id          String @id @default(cuid())
+  listingId   String @unique
+  listing     Listing @relation(fields: [listingId], references: [id])
+  seoScore    Float
+  titleScore  Float
+  tagsScore   Float
+  descScore   Float
+  imgScore    Float
+  createdAt   DateTime @default(now())
+}
+
+model ShopAnalysis {
+  id                 String @id @default(cuid())
+  shopId             String @unique
+  estRevenue         Float
+  estSales           Int
+  growthTrend        Float
+  swot               Json
+  aiRecommendation   String
+  createdAt          DateTime @default(now())
+}
+
+model TrendPoint {
+  id        String   @id @default(cuid())
+  entity    String
+  entityType EntityType
+  date      DateTime
+  value     Float
+  @@index([entity, date])
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  userId    String
+  type      AlertType
+  payload   Json
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id          String   @id @default(cuid())
+  userId      String
+  entityType  EntityType
+  entityId    String
+  createdAt   DateTime @default(now())
+  @@unique([userId, entityType, entityId])
+}
+
+model AiChat {
+  id        String   @id @default(cuid())
+  userId    String
+  messages  Json
+  createdAt DateTime @default(now())
+}
